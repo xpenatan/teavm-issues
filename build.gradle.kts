@@ -1,5 +1,5 @@
 plugins {
-    id("com.github.xpenatan.gdx-teavm") version "5e63974-SNAPSHOT"
+    id("com.github.xpenatan.gdx-teavm") version "1c1aeda-SNAPSHOT"
 }
 
 dependencies {
