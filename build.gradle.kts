@@ -9,12 +9,18 @@ java {
 }
 
 gdxTeaVM {
-    js {
+    webDefaults {
         mainClass.set("repro.ArrayBufferViewCast")
         strict.set(true)
         optimization.set(OptimizationLevel.NONE)
         obfuscated.set(false)
-        devServer.enabled.set(false)
+    }
+
+    js {
         serverPort.set(8088)
+    }
+
+    wasm {
+        serverPort.set(8089)
     }
 }
