@@ -1,6 +1,26 @@
 # Retrying a caught exception on TeaVM Wasm GC
 
-[CatchRetry.java](src/main/java/repro/CatchRetry.java) is a standalone Java program with a `while (true)` loop shaped like the one in libGDX's skin loader. Its first lookup throws. A second lookup should return `7` and assign it to `value`. A successful lookup breaks out of the loop. A second miss reaches the two-attempt limit and rethrows the exception.
+This standalone Java example reproduces the retry that TeaVM Wasm GC skips when libGDX `Skin` looks up a named style.
+
+## The loop in libGDX Skin
+
+When a style names a parent, the skin loader starts with the style's class. A failed lookup throws, and the catch block moves the search to the superclass. A successful lookup copies the fields and breaks out of the loop. The excerpt omits the error-reporting code that throws when the search reaches `Object.class`. [libGDX 1.14.2 source](https://github.com/libgdx/libgdx/blob/1.14.2/gdx/src/com/badlogic/gdx/scenes/scene2d/ui/Skin.java#L492-L511)
+
+```java
+while (true) {
+    try {
+        copyFields(get(parentName, parentType), object);
+        break;
+    } catch (GdxRuntimeException ex) {
+        parentType = parentType.getSuperclass();
+        // Throw if the search has reached Object.class.
+    }
+}
+```
+
+In the original skin example, the lookup for `TextButtonStyle` throws. The retry should find the style registered under `ButtonStyle` and copy its button offset of `7`. In the standalone example, the first call to `lookup()` throws and the second returns `7`. It uses the same `while (true)` and `try/catch` structure with a two-attempt limit. On Wasm GC, the catch branches out of the loop in both examples, leaving the destination at `0`. [CatchRetry.java](src/main/java/repro/CatchRetry.java)
+
+## Results
 
 | Observed on TeaVM 0.17.0-dev-8 | JVM 17 | JavaScript | Wasm GC |
 | --- | --- | --- | --- |
@@ -21,7 +41,3 @@ From the project root with JDK 17, choose a Gradle task. All three launch `repro
 Each web task compiles the program and prints its localhost URL. Leave the task running while using the browser. On Linux or macOS, use `./gradlew` in place of `.\gradlew.bat`.
 
 The expected Wasm console output when the bug is present is `FAIL Expected attempts=2, value=7 | got attempts=1, value=0`. The web tasks use gdx-teavm `1c1aeda-SNAPSHOT` with both libGDX workarounds removed.
-
-## How this affects libGDX
-
-The named style is registered under `ButtonStyle`. The first lookup under `TextButtonStyle` throws, and the skin loader should retry under `ButtonStyle` to copy the offset of `7`. In the generated Wasm for both the skin loader's `readFields` and this program's `retry`, the matching exception branches outside the loop. Execution leaves the destination at its default of `0`. [libGDX lookup loop](https://github.com/libgdx/libgdx/blob/1.14.2/gdx/src/com/badlogic/gdx/scenes/scene2d/ui/Skin.java#L492-L511)
