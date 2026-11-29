@@ -1,6 +1,6 @@
 # Retrying a caught exception on TeaVM Wasm GC
 
-[CatchRetry.java](src/main/java/repro/CatchRetry.java) is a standalone Java program. Its first lookup throws. A second lookup should return `7` and assign it to `value`. A successful lookup exits the loop. A second miss reaches the two-attempt limit and rethrows the exception.
+[CatchRetry.java](src/main/java/repro/CatchRetry.java) is a standalone Java program with a `while (true)` loop shaped like the one in libGDX's skin loader. Its first lookup throws. A second lookup should return `7` and assign it to `value`. A successful lookup breaks out of the loop. A second miss reaches the two-attempt limit and rethrows the exception.
 
 | Observed on TeaVM 0.17.0-dev-8 | JVM 17 | JavaScript | Wasm GC |
 | --- | --- | --- | --- |

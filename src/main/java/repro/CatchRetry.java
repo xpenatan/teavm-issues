@@ -17,15 +17,16 @@ public class CatchRetry {
 
     private static void retry(boolean enabled) {
         if (enabled) {
-            IllegalStateException lastFailure;
-            do {
+            while (true) {
                 try {
                     value = lookup();
                     break;
                 } catch (IllegalStateException missing) {
-                    lastFailure = missing;
+                    if (attempts >= MAX_ATTEMPTS) {
+                        throw missing;
+                    }
                 }
-            } while (retryOrThrow(lastFailure));
+            }
         }
     }
 
@@ -33,10 +34,5 @@ public class CatchRetry {
         attempts++;
         if (attempts == 1) throw new IllegalStateException("First lookup missed");
         return 7;
-    }
-
-    private static boolean retryOrThrow(IllegalStateException lastFailure) {
-        if (attempts < MAX_ATTEMPTS) return true;
-        throw lastFailure;
     }
 }
