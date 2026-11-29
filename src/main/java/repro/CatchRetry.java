@@ -1,33 +1,42 @@
 package repro;
 
 public class CatchRetry {
+    private static final int MAX_ATTEMPTS = 2;
     private static int attempts;
+    private static int value;
 
     public static void main(String[] args) {
         try {
             retry(attempts == 0);
         } finally {
-            System.out.println("Expected 2 attempts, got " + attempts);
+            String result = attempts == 2 && value == 7 ? "PASS" : "FAIL";
+            System.out.println(result + " Expected attempts=2, value=7 | got attempts="
+                + attempts + ", value=" + value);
         }
     }
 
     private static void retry(boolean enabled) {
         if (enabled) {
-            for (int attempt = 0; attempt < 2; attempt++) {
+            IllegalStateException lastFailure;
+            do {
                 try {
-                    tryOnce();
+                    value = lookup();
                     break;
-                } catch (IllegalStateException firstAttemptFailed) {
-                    // Retry on the next loop iteration.
+                } catch (IllegalStateException missing) {
+                    lastFailure = missing;
                 }
-            }
+            } while (retryOrThrow(lastFailure));
         }
     }
 
-    private static void tryOnce() {
+    private static int lookup() {
         attempts++;
-        if (attempts == 1) {
-            throw new IllegalStateException();
-        }
+        if (attempts == 1) throw new IllegalStateException("First lookup missed");
+        return 7;
+    }
+
+    private static boolean retryOrThrow(IllegalStateException lastFailure) {
+        if (attempts < MAX_ATTEMPTS) return true;
+        throw lastFailure;
     }
 }

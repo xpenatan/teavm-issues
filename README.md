@@ -1,11 +1,12 @@
 # Retrying a caught exception on TeaVM Wasm GC
 
-[CatchRetry.java](src/main/java/repro/CatchRetry.java) is a standalone Java program. Its `retry` method makes at most two attempts and stops as soon as a call succeeds. The first call throws, the second succeeds, and `main` prints the attempt count.
+[CatchRetry.java](src/main/java/repro/CatchRetry.java) is a standalone Java program. Its first lookup throws. A second lookup should return `7` and assign it to `value`. A successful lookup exits the loop. A second miss reaches the two-attempt limit and rethrows the exception.
 
-| TeaVM 0.17.0-dev-8 | JVM 17 | JavaScript | Wasm GC |
+| Observed on TeaVM 0.17.0-dev-8 | JVM 17 | JavaScript | Wasm GC |
 | --- | --- | --- | --- |
-| Current two-attempt `for` loop | 2 | 2 | 2 |
-| [Original `while (true)` loop](https://github.com/xpenatan/teavm-issues/blob/b565aaa01b47468ee043741854797834585c1392/src/main/java/repro/CatchRetry.java) | 2 | 2 | 1 |
+| Number of lookups in this program | 2 | 2 | 1 |
+| Value stored by this program | 7 | 7 | 0 |
+| Button offset in the [original skin example](https://github.com/xpenatan/teavm-issues/blob/05e53b847b81e611c788a0606eb308ae6c1e39dc/src/main/java/repro/JsonRepro.java) | 7 | 7 | 0 |
 
 ## Run
 
@@ -19,8 +20,8 @@ From the project root with JDK 17, choose a Gradle task. All three launch `repro
 
 Each web task compiles the program and prints its localhost URL. Leave the task running while using the browser. On Linux or macOS, use `./gradlew` in place of `.\gradlew.bat`.
 
-All three targets print `Expected 2 attempts, got 2` for the bounded loop. The web tasks use gdx-teavm `1c1aeda-SNAPSHOT`, which includes TeaVM `0.17.0-dev-8`.
+The expected Wasm console output when the bug is present is `FAIL Expected attempts=2, value=7 | got attempts=1, value=0`. The web tasks use gdx-teavm `1c1aeda-SNAPSHOT` with both libGDX workarounds removed.
 
 ## How this affects libGDX
 
-When a skin requests a named style, a lookup can miss on the first type. The skin loader catches that exception and retries with the superclass. In the original example Wasm skips the retry, so a button offset that should be copied as `7` stays at its default of `0`. [Original skin reproducer](https://github.com/xpenatan/teavm-issues/tree/libgdx-json-wasm) · [libGDX lookup loop](https://github.com/libgdx/libgdx/blob/1.14.2/gdx/src/com/badlogic/gdx/scenes/scene2d/ui/Skin.java#L492-L511)
+The named style is registered under `ButtonStyle`. The first lookup under `TextButtonStyle` throws, and the skin loader should retry under `ButtonStyle` to copy the offset of `7`. In the generated Wasm for both the skin loader's `readFields` and this program's `retry`, the matching exception branches outside the loop. Execution leaves the destination at its default of `0`. [libGDX lookup loop](https://github.com/libgdx/libgdx/blob/1.14.2/gdx/src/com/badlogic/gdx/scenes/scene2d/ui/Skin.java#L492-L511)
