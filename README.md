@@ -9,21 +9,17 @@
 
 ## Run
 
-Run `repro.CatchRetry.main` directly in your IDE, or use Gradle from the project root. On Windows with JDK 17, this command runs the program on the JVM and builds both TeaVM targets.
+From the project root with JDK 17, choose a Gradle task. All three launch `repro.CatchRetry.main`.
 
-```powershell
-.\gradlew.bat run generateJavaScript buildWasmGC
-```
+| Target | Windows command | Where to see the output |
+| --- | --- | --- |
+| JVM | `.\gradlew.bat runJvm` | Terminal |
+| JavaScript | `.\gradlew.bat gdx_teavm_web_js_run` | Browser console at [localhost:8086](http://localhost:8086/) |
+| Wasm GC | `.\gradlew.bat gdx_teavm_web_wasm_run` | Browser console at [localhost:8087](http://localhost:8087/) |
 
-On Linux or macOS, use `./gradlew` in place of `.\gradlew.bat`. These commands use Node.js 24 to start the generated JavaScript and Wasm programs.
+Each web task compiles the program and prints its localhost URL. Leave the task running while using the browser. On Linux or macOS, use `./gradlew` in place of `.\gradlew.bat`.
 
-```sh
-cd build/generated/teavm
-node -e "require('./js/wasm-catch-retry.js').main([])"
-node -r ./wasm-gc/wasm-catch-retry.wasm-runtime.js -e "TeaVM.wasmGC.load('wasm-gc/wasm-catch-retry.wasm').then(app => app.exports.main([]))"
-```
-
-All three targets print `Expected 2 attempts, got 2`. To reproduce the skipped retry on Wasm GC, run the same commands from commit `b565aaa`.
+All three targets print `Expected 2 attempts, got 2` for the bounded loop. The web tasks use gdx-teavm `1c1aeda-SNAPSHOT`, which includes TeaVM `0.17.0-dev-8`.
 
 ## How this affects libGDX
 

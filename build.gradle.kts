@@ -1,6 +1,6 @@
 plugins {
     application
-    id("org.teavm") version "0.17.0-dev-8"
+    id("com.github.xpenatan.gdx-teavm") version "1c1aeda-SNAPSHOT"
 }
 
 java {
@@ -11,6 +11,17 @@ application {
     mainClass.set("repro.CatchRetry")
 }
 
-teavm.all {
-    mainClass.set(application.mainClass)
+tasks.register("runJvm") {
+    group = "application"
+    description = "Run the retry example on the JVM."
+    dependsOn(tasks.run)
+}
+
+gdxTeaVM {
+    webDefaults {
+        mainClass.set(application.mainClass)
+        obfuscated.set(false)
+    }
+    js { serverPort.set(8086) }
+    wasm { serverPort.set(8087) }
 }
