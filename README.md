@@ -1,11 +1,11 @@
-# TeaVM Wasm GC skips a retry after a caught exception
+# Retrying a caught exception on TeaVM Wasm GC
 
-[CatchRetry.java](src/main/java/repro/CatchRetry.java) is a standalone Java program. Its `main` method enables a retry loop and prints the final attempt count. The first call throws, and the second should succeed.
+[CatchRetry.java](src/main/java/repro/CatchRetry.java) is a standalone Java program. Its `retry` method makes at most two attempts and stops as soon as a call succeeds. The first call throws, the second succeeds, and `main` prints the attempt count.
 
 | TeaVM 0.17.0-dev-8 | JVM 17 | JavaScript | Wasm GC |
 | --- | --- | --- | --- |
-| Attempts with the `if` condition true | 2 | 2 | 1 |
-| Attempts after removing just the surrounding `if` | 2 | 2 | 2 |
+| Current two-attempt `for` loop | 2 | 2 | 2 |
+| [Original `while (true)` loop](https://github.com/xpenatan/teavm-issues/blob/b565aaa01b47468ee043741854797834585c1392/src/main/java/repro/CatchRetry.java) | 2 | 2 | 1 |
 
 ## Run
 
@@ -23,7 +23,7 @@ node -e "require('./js/wasm-catch-retry.js').main([])"
 node -r ./wasm-gc/wasm-catch-retry.wasm-runtime.js -e "TeaVM.wasmGC.load('wasm-gc/wasm-catch-retry.wasm').then(app => app.exports.main([]))"
 ```
 
-The JVM and JavaScript print `Expected 2 attempts, got 2`. Wasm GC prints `Expected 2 attempts, got 1`. To repeat the second row of the table, remove `if (enabled)` and its matching brace inside `retry`, then rebuild and run from the project root.
+All three targets print `Expected 2 attempts, got 2`. To reproduce the skipped retry on Wasm GC, run the same commands from commit `b565aaa`.
 
 ## How this affects libGDX
 

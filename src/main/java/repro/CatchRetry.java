@@ -13,7 +13,7 @@ public class CatchRetry {
 
     private static void retry(boolean enabled) {
         if (enabled) {
-            while (true) {
+            for (int attempt = 0; attempt < 2; attempt++) {
                 try {
                     tryOnce();
                     break;
