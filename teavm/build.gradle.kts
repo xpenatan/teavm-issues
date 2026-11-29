@@ -1,7 +1,7 @@
 plugins {
     kotlin("jvm") version "2.4.21"
     kotlin("plugin.serialization") version "2.4.21"
-    id("com.github.xpenatan.gdx-teavm") version "15de980-SNAPSHOT"
+    id("com.github.xpenatan.gdx-teavm") version "1c1aeda-SNAPSHOT"
 }
 
 kotlin {
