@@ -14,6 +14,7 @@ gdxTeaVM {
     webDefaults {
         mainClass.set("repro.JsonRepro")
         obfuscated.set(false)
+        serverPort.set(8083)
     }
     js { }
     wasm { }

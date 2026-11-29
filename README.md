@@ -1,6 +1,6 @@
 # libGDX JSON on TeaVM Wasm GC
 
-With TeaVM 0.17.0 and libGDX 1.14.2, the same Java code gives different results in JavaScript and Wasm GC. This branch pins gdx-teavm `5e63974-SNAPSHOT`, the revision before the two workarounds. Both targets compile successfully.
+This branch uses libGDX 1.14.2 and gdx-teavm `1c1aeda-SNAPSHOT` (TeaVM `0.17.0-dev-8`), with both JSON workarounds removed.
 
 ## Reproduce
 
@@ -11,9 +11,16 @@ Use a JDK 17 toolchain. Run one target at a time from the branch root.
 ./gradlew gdx_teavm_web_wasm_run
 ```
 
-Open the URL printed by Gradle with the browser console visible. The default page parses `{"value":1}`. Open the same URL with `#skin` in a new tab to test skin inheritance. This case constructs `{"parent":"base"}` as a `JsonValue` so it can reach the skin loader even when the parser traps. [Java source](src/main/java/repro/JsonRepro.java)
+Open the URL printed by Gradle and look in the browser console. Both checks run on startup. The Java entry point compares the values and prints them with `System.out.println`.
 
-## Observed in Chrome
+| Check | Expected | JavaScript | Wasm GC |
+| --- | --- | --- | --- |
+| Inherit the parent button's horizontal offset when pressed | 7 | PASS · got 7 | FAIL · got 0 |
+| Parse `{"value":1}` and read `value` | 1 | PASS · got 1 | PASS · got 1 |
+
+The skin check sets `parent.pressedOffsetX = 7` in Java and registers that style as `base`. It builds `{"parent":"base"}` with libGDX's `JsonValue` and asks the skin loader to fill the child style. It then prints the actual field from each object. The skin check runs first so its result is visible even on older Wasm builds that trap while parsing the separate `{"value":1}` input. [Java source](src/main/java/repro/JsonRepro.java)
+
+## Earlier results with TeaVM 0.17.0
 
 | Target and gdx-teavm revision | Parsed integer | Inherited `pressedOffsetX` |
 | --- | --- | --- |
