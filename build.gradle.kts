@@ -1,6 +1,6 @@
 plugins {
     application
-    id("com.github.xpenatan.gdx-teavm") version "1c1aeda-SNAPSHOT"
+    id("com.github.xpenatan.gdx-teavm") version "4f1a507-SNAPSHOT"
 }
 
 java {

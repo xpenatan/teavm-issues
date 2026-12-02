@@ -22,11 +22,14 @@ In the original skin example, the lookup for `TextButtonStyle` throws. The retry
 
 ## Results
 
-| Observed on TeaVM 0.17.0-dev-8 | JVM 17 | JavaScript | Wasm GC |
-| --- | --- | --- | --- |
-| Number of lookups in this program | 2 | 2 | 1 |
-| Value stored by this program | 7 | 7 | 0 |
-| Button offset in the [original skin example](https://github.com/xpenatan/teavm-issues/blob/05e53b847b81e611c788a0606eb308ae6c1e39dc/src/main/java/repro/JsonRepro.java) | 7 | 7 | 0 |
+| gdx-teavm snapshot | TeaVM | JVM 17 | JavaScript | Wasm GC |
+| --- | --- | --- | --- | --- |
+| `52342a2-SNAPSHOT` | `0.17.0-dev-8` | 2 attempts, value 7 | 2 attempts, value 7 | 1 attempt, value 0 |
+| `4f1a507-SNAPSHOT` | `0.17.0-dev-9` | 2 attempts, value 7 | 2 attempts, value 7 | 1 attempt, value 0 |
+
+Standalone TeaVM 0.17.0-dev-9 also skipped the retry on Wasm GC with async support enabled and disabled.
+
+The original libGDX Skin example on TeaVM 0.17.0-dev-8 produced a button offset of 7 on the JVM and JavaScript and 0 on Wasm GC. [Original skin example](https://github.com/xpenatan/teavm-issues/blob/05e53b847b81e611c788a0606eb308ae6c1e39dc/src/main/java/repro/JsonRepro.java)
 
 ## Run
 
@@ -40,4 +43,4 @@ From the project root with JDK 17, choose a Gradle task. All three launch `repro
 
 Each web task compiles the program and prints its localhost URL. Leave the task running while using the browser. On Linux or macOS, use `./gradlew` in place of `.\gradlew.bat`.
 
-The expected Wasm console output when the bug is present is `FAIL Expected attempts=2, value=7 | got attempts=1, value=0`. The web tasks use gdx-teavm `1c1aeda-SNAPSHOT` with both libGDX workarounds removed.
+The expected Wasm console output when the bug is present is `FAIL Expected attempts=2, value=7 | got attempts=1, value=0`. The web tasks use gdx-teavm `4f1a507-SNAPSHOT`, which resolves TeaVM `0.17.0-dev-9`.
